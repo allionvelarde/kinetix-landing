@@ -168,8 +168,10 @@ const PROCESS_STEPS = [
   },
 ];
 
+const NAV_ITEMS = ['Home', 'Solutions', 'Security', 'Process', 'About'] as const;
+
 export default function KinetixLandingPage() {
-  const [activeNav, setActiveNav] = useState<'Home' | 'Solutions' | 'Security' | 'Process'>('Home');
+  const [activeNav, setActiveNav] = useState<(typeof NAV_ITEMS)[number]>('Home');
   const [activeSecurity, setActiveSecurity] = useState<number>(1);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -220,13 +222,11 @@ export default function KinetixLandingPage() {
   };
 
   useEffect(() => {
-    const sections = ['Home', 'Solutions', 'Security', 'Process'] as const;
-
     const onScroll = () => {
       const line = window.innerHeight * 0.35;
-      let current: (typeof sections)[number] = 'Home';
+      let current: (typeof NAV_ITEMS)[number] = 'Home';
 
-      for (const name of sections) {
+      for (const name of NAV_ITEMS) {
         const el = document.getElementById(name.toLowerCase());
         if (el && el.getBoundingClientRect().top <= line) {
           current = name;
@@ -286,7 +286,7 @@ export default function KinetixLandingPage() {
             </a>
 
             <nav className="hidden sm:flex fixed top-8 left-1/2 -translate-x-1/2 z-50 items-center p-1.5 rounded-2xl bg-[#0B1F4D]/50 backdrop-blur-xl border border-white/[0.12] shadow-[0_8px_30px_rgba(0,0,0,0.25),inset_0_1px_1px_rgba(255,255,255,0.15)]">
-              {(['Home', 'Solutions', 'Security', 'Process'] as const).map((item) => {
+              {NAV_ITEMS.map((item) => {
                 const isActive = activeNav === item;
                 return (
                   <a
@@ -315,14 +315,14 @@ export default function KinetixLandingPage() {
 
           <nav className="flex sm:hidden items-center justify-center mt-4">
             <div className="flex items-center p-1 rounded-2xl bg-white/[0.08] backdrop-blur-xl border border-white/[0.12]">
-              {(['Home', 'Solutions', 'Security', 'Process'] as const).map((item) => {
+              {NAV_ITEMS.map((item) => {
                 const isActive = activeNav === item;
                 return (
                   <a
                     key={item}
                     href={`#${item.toLowerCase()}`}
                     onClick={() => setActiveNav(item)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all duration-300 ${
+                    className={`px-2.5 py-1.5 rounded-xl text-xs font-medium transition-all duration-300 ${
                       isActive
                         ? 'bg-white/[0.22] text-white shadow'
                         : 'text-slate-200/80 hover:text-white'
@@ -688,7 +688,96 @@ export default function KinetixLandingPage() {
         </div>
       </section>
 
-      {/* SECTION 5: CTA BANNER WITH FADED GRID & HERO-STYLE CONCENTRIC BUTTON */}
+      {/* SECTION 5: ABOUT THE FOUNDER */}
+      <section
+        id="about"
+        className="relative w-full py-24 sm:py-32 px-6 sm:px-10 lg:px-16 bg-[#030714] border-t border-white/[0.05] overflow-hidden"
+      >
+        <div
+          className="pointer-events-none absolute top-1/2 right-0 -translate-y-1/2 w-[500px] h-[500px] rounded-full blur-[140px] opacity-30"
+          style={{ background: 'radial-gradient(circle, rgba(37, 99, 235, 0.55) 0%, transparent 70%)' }}
+        />
+
+        <div className="max-w-[1200px] mx-auto relative z-10">
+          <div className="mb-12 sm:mb-14">
+            <p className="text-xs font-mono uppercase tracking-[0.2em] text-blue-400 mb-3">
+              [Leadership & Vision]
+            </p>
+            <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight text-white leading-[1.15]">
+              Behind Kinetix
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center border border-white/[0.09] bg-[#040814]/90 backdrop-blur-sm p-7 sm:p-10 lg:p-12">
+            
+            {/* Left: Founder Photo & Identity */}
+            <div className="lg:col-span-5 flex flex-col items-center lg:items-start">
+              <div className="relative w-full max-w-[340px] aspect-[4/5] overflow-hidden border border-blue-400/30 bg-[#060D22] shadow-[0_20px_50px_rgba(0,0,0,0.85)] group">
+                <div className="absolute inset-0 bg-gradient-to-t from-[#030714] via-transparent to-transparent opacity-80 z-10 pointer-events-none" />
+                <img
+                  src="/founder.jpg"
+                  alt="Allion - Founder & CEO of Kinetix"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <div className="absolute bottom-5 left-5 right-5 z-20">
+                  <p className="text-xl sm:text-2xl font-bold tracking-tight text-white">
+                    Allion
+                  </p>
+                  <p className="text-xs font-mono uppercase tracking-wider text-blue-300 mt-1">
+                    Founder / CEO of kinetix
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Story, Background & Social Links */}
+            <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
+              <div className="space-y-4 text-base sm:text-[17px] leading-relaxed text-slate-300">
+                <p>
+                  I founded Kinetix after seeing countless growing businesses lose hours every day to repetitive inquiries, manual booking sheets, and disconnected tools. My goal is to bridge that operational gap by building practical, enterprise-grade AI workflows that run reliably in the background—allowing founders and teams to focus on scaling instead of firefighting admin tasks.
+                </p>
+              </div>
+
+              {/* Single-Line Background Highlight */}
+              <div className="pt-4 border-t border-white/[0.08]">
+                <p className="text-xs sm:text-sm font-mono text-blue-300/90 leading-relaxed">
+                  IT Student & AI Systems Builder • Architect of an AI-powered capstone platform presented at an international research conference.
+                </p>
+              </div>
+
+              {/* LinkedIn & Facebook Page Links */}
+              <div className="pt-2 flex flex-wrap items-center gap-4">
+                <a
+                  href="https://www.linkedin.com/in/your-profile"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white bg-white/[0.06] hover:bg-blue-600/20 border border-white/[0.12] hover:border-blue-400/50 transition-all duration-300"
+                >
+                  <svg className="w-4 h-4 fill-current text-blue-400" viewBox="0 0 24 24">
+                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                  </svg>
+                  <span>LinkedIn</span>
+                </a>
+
+                <a
+                  href="https://www.facebook.com/your-page"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white bg-white/[0.06] hover:bg-blue-600/20 border border-white/[0.12] hover:border-blue-400/50 transition-all duration-300"
+                >
+                  <svg className="w-4 h-4 fill-current text-blue-400" viewBox="0 0 24 24">
+                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                  </svg>
+                  <span>Facebook Page</span>
+                </a>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 6: CTA BANNER WITH FADED GRID & HERO-STYLE CONCENTRIC BUTTON */}
       <section className="relative w-full py-24 sm:py-32 px-6 sm:px-10 lg:px-16 bg-[#030714] border-t border-white/[0.05] overflow-hidden">
         
         {/* Faded Grid Background Pattern */}
@@ -803,6 +892,7 @@ export default function KinetixLandingPage() {
                 <li><a href="#solutions" className="hover:text-white transition-colors">Solutions</a></li>
                 <li><a href="#security" className="hover:text-white transition-colors">Security</a></li>
                 <li><a href="#process" className="hover:text-white transition-colors">Process</a></li>
+                <li><a href="#about" className="hover:text-white transition-colors">About</a></li>
               </ul>
             </div>
 
@@ -831,7 +921,7 @@ export default function KinetixLandingPage() {
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
                   </svg>
                 </a>
-                <a href="#" className="w-9 h-9 rounded-full bg-white/[0.05] border border-white/[0.1] flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/[0.1] transition-all" aria-label="Facebook">
+                <a href="https://www.facebook.com/your-page" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-white/[0.05] border border-white/[0.1] flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/[0.1] transition-all" aria-label="Facebook">
                   <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                     <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
                   </svg>
@@ -841,7 +931,7 @@ export default function KinetixLandingPage() {
                     <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
                   </svg>
                 </a>
-                <a href="#" className="w-9 h-9 rounded-full bg-white/[0.05] border border-white/[0.1] flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/[0.1] transition-all" aria-label="Mail">
+                <a href="mailto:hello@kinetixautomations.online" className="w-9 h-9 rounded-full bg-white/[0.05] border border-white/[0.1] flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/[0.1] transition-all" aria-label="Mail">
                   <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                     <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>
                   </svg>

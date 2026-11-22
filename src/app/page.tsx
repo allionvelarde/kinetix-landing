@@ -362,7 +362,7 @@ export default function KinetixLandingPage() {
                     className="group relative w-full h-full rounded-full bg-gradient-to-b from-[#06102B] to-[#030817] hover:from-[#0A1942] hover:to-[#050D24] border border-blue-400/30 shadow-[0_10px_30px_rgba(0,0,0,0.65),inset_0_1px_1px_rgba(147,197,253,0.25)] flex items-center justify-center gap-4 px-8 transition-all duration-300 cursor-pointer"
                   >
                     <span className="whitespace-nowrap text-base sm:text-xl font-medium tracking-wide text-white/95 group-hover:text-white">
-                      Get started for free
+                      Book Audit Now
                     </span>
                     <svg
                       viewBox="0 0 28 24"
@@ -688,16 +688,11 @@ export default function KinetixLandingPage() {
         </div>
       </section>
 
-      {/* SECTION 5: ABOUT THE FOUNDER */}
+     {/* SECTION 5: ABOUT THE FOUNDER */}
       <section
         id="about"
         className="relative w-full py-24 sm:py-32 px-6 sm:px-10 lg:px-16 bg-[#030714] border-t border-white/[0.05] overflow-hidden"
       >
-        <div
-          className="pointer-events-none absolute top-1/2 right-0 -translate-y-1/2 w-[500px] h-[500px] rounded-full blur-[140px] opacity-30"
-          style={{ background: 'radial-gradient(circle, rgba(37, 99, 235, 0.55) 0%, transparent 70%)' }}
-        />
-
         <div className="max-w-[1200px] mx-auto relative z-10">
           <div className="mb-12 sm:mb-14">
             <p className="text-xs font-mono uppercase tracking-[0.2em] text-blue-400 mb-3">
@@ -708,71 +703,103 @@ export default function KinetixLandingPage() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center border border-white/[0.09] bg-[#040814]/90 backdrop-blur-sm p-7 sm:p-10 lg:p-12">
-            
-            {/* Left: Founder Photo & Identity */}
-            <div className="lg:col-span-5 flex flex-col items-center lg:items-start">
-              <div className="relative w-full max-w-[340px] aspect-[4/5] overflow-hidden border border-blue-400/30 bg-[#060D22] shadow-[0_20px_50px_rgba(0,0,0,0.85)] group">
-                <div className="absolute inset-0 bg-gradient-to-t from-[#030714] via-transparent to-transparent opacity-80 z-10 pointer-events-none" />
-                <img
-                  src="/founder.jpg"
-                  alt="Allion - Founder & CEO of Kinetix"
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute bottom-5 left-5 right-5 z-20">
-                  <p className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-                    Allion
-                  </p>
-                  <p className="text-xs font-mono uppercase tracking-wider text-blue-300 mt-1">
-                    Founder / CEO of kinetix
-                  </p>
+          {/* Sharp-Cornered Outer Bento Box with Faded Grid Lines Inside */}
+          <div className="relative rounded-none border border-white/[0.1] bg-[#040814] p-7 sm:p-10 lg:p-12 shadow-[0_25px_70px_rgba(0,0,0,0.85)] overflow-hidden">
+            {/* Faded Grid Lines Inside the Bento Box */}
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                backgroundImage: `
+                  linear-gradient(to right, rgba(96, 165, 250, 0.08) 1px, transparent 1px),
+                  linear-gradient(to bottom, rgba(96, 165, 250, 0.08) 1px, transparent 1px)
+                `,
+                backgroundSize: '44px 44px',
+                WebkitMaskImage:
+                  'radial-gradient(ellipse 80% 80% at 50% 50%, black 25%, transparent 95%)',
+                maskImage:
+                  'radial-gradient(ellipse 80% 80% at 50% 50%, black 25%, transparent 95%)',
+              }}
+            />
+
+            {/* Top Blue Accent Line */}
+            <div className="pointer-events-none absolute top-0 left-8 right-8 h-[2px] bg-gradient-to-r from-transparent via-blue-400 to-transparent opacity-80" />
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10">
+              
+              {/* Left: Founder Portrait (Clean Natural Photo, Lifted Framing) */}
+              <div className="lg:col-span-5 flex flex-col items-center">
+                <div className="relative w-full max-w-[330px] aspect-[4/5] rounded-none overflow-hidden border border-blue-400/35 bg-[#040814] shadow-[0_20px_50px_rgba(0,0,0,0.9)] group">
+                  <img
+                    src="/founder.jpg"
+                    alt="Allion - Founder & CEO of Kinetix"
+                    className="relative z-10 w-full h-full object-cover object-top -translate-y-4 scale-[1.15] transition-transform duration-500 group-hover:scale-[1.2]"
+                  />
+
+                  {/* Note: Use transparent PNG (/founder.png) so the Kinetix blue gradient shows cleanly behind you */}
+                  <img
+                    src="/founder.jpg"
+                    alt="Allion - Founder & CEO of Kinetix"
+                    className="relative z-10 w-full h-full object-cover object-[50%_18%] origin-top scale-110 mix-blend-multiply contrast-110 transition-transform duration-500 group-hover:scale-[1.15]"
+                  />
+
+                  {/* Bottom Dark Fade for Text Readability */}
+                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 z-20 bg-gradient-to-t from-[#030714] via-[#030714]/75 to-transparent" />
+
+                  <div className="absolute bottom-5 left-5 right-5 z-30">
+                    <div className="inline-block px-2.5 py-0.5 rounded-none bg-blue-500/20 border border-blue-400/40 text-[10px] font-mono uppercase tracking-widest text-blue-200 mb-1.5">
+                      Founder / CEO of kinetix
+                    </div>
+                    <p className="text-2xl font-bold tracking-tight text-white">
+                      Allion
+                    </p>
+                  </div>
                 </div>
               </div>
+
+              {/* Right: Story, Background & Social Links (Sharp-Cornered Bento Blocks) */}
+              <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
+                <div className="rounded-none bg-[#060D22]/80 backdrop-blur-md border border-white/[0.08] p-6 sm:p-7">
+                  <p className="text-base sm:text-[17px] leading-relaxed text-slate-200">
+                    I founded Kinetix after seeing countless growing businesses lose hours every day to repetitive inquiries, manual booking sheets, and disconnected tools. My goal is to bridge that operational gap by building practical, enterprise-grade AI workflows that run reliably in the background—allowing founders and teams to focus on scaling instead of firefighting admin tasks.
+                  </p>
+                </div>
+
+                {/* Single-Line Background Highlight */}
+                <div className="rounded-none bg-[#060D22]/80 backdrop-blur-md border border-blue-500/25 px-5 py-4">
+                  <p className="text-xs sm:text-sm font-mono text-blue-200/90 leading-relaxed">
+                    IT Student & AI Systems Builder • Architect of an AI-powered capstone platform presented at an international research conference.
+                  </p>
+                </div>
+
+                {/* LinkedIn & Facebook Page Links */}
+                <div className="pt-1 flex flex-wrap items-center gap-4">
+                  <a
+                    href="https://www.linkedin.com/in/allionvelarde/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-none text-xs sm:text-sm font-medium text-white bg-[#060D22] hover:bg-blue-950/60 border border-blue-400/35 hover:border-blue-400 transition-all duration-300"
+                  >
+                    <svg className="w-4 h-4 fill-current text-blue-300" viewBox="0 0 24 24">
+                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                    </svg>
+                    <span>LinkedIn</span>
+                  </a>
+
+                  <a
+                    href="https://www.facebook.com/velardeallione/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-none text-xs sm:text-sm font-medium text-white bg-[#060D22] hover:bg-blue-950/60 border border-blue-400/35 hover:border-blue-400 transition-all duration-300"
+                  >
+                    <svg className="w-4 h-4 fill-current text-blue-300" viewBox="0 0 24 24">
+                      <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
+                    </svg>
+                    <span>Facebook Page</span>
+                  </a>
+                </div>
+              </div>
+
             </div>
-
-            {/* Right: Story, Background & Social Links */}
-            <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
-              <div className="space-y-4 text-base sm:text-[17px] leading-relaxed text-slate-300">
-                <p>
-                  I founded Kinetix after seeing countless growing businesses lose hours every day to repetitive inquiries, manual booking sheets, and disconnected tools. My goal is to bridge that operational gap by building practical, enterprise-grade AI workflows that run reliably in the background—allowing founders and teams to focus on scaling instead of firefighting admin tasks.
-                </p>
-              </div>
-
-              {/* Single-Line Background Highlight */}
-              <div className="pt-4 border-t border-white/[0.08]">
-                <p className="text-xs sm:text-sm font-mono text-blue-300/90 leading-relaxed">
-                  IT Student & AI Systems Builder • Architect of an AI-powered capstone platform presented at an international research conference.
-                </p>
-              </div>
-
-              {/* LinkedIn & Facebook Page Links */}
-              <div className="pt-2 flex flex-wrap items-center gap-4">
-                <a
-                  href="https://www.linkedin.com/in/your-profile"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white bg-white/[0.06] hover:bg-blue-600/20 border border-white/[0.12] hover:border-blue-400/50 transition-all duration-300"
-                >
-                  <svg className="w-4 h-4 fill-current text-blue-400" viewBox="0 0 24 24">
-                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-                  </svg>
-                  <span>LinkedIn</span>
-                </a>
-
-                <a
-                  href="https://www.facebook.com/your-page"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium text-white bg-white/[0.06] hover:bg-blue-600/20 border border-white/[0.12] hover:border-blue-400/50 transition-all duration-300"
-                >
-                  <svg className="w-4 h-4 fill-current text-blue-400" viewBox="0 0 24 24">
-                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z" />
-                  </svg>
-                  <span>Facebook Page</span>
-                </a>
-              </div>
-            </div>
-
           </div>
         </div>
       </section>
@@ -921,7 +948,7 @@ export default function KinetixLandingPage() {
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
                   </svg>
                 </a>
-                <a href="https://www.facebook.com/your-page" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-white/[0.05] border border-white/[0.1] flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/[0.1] transition-all" aria-label="Facebook">
+                <a href="https://www.facebook.com/KinetixAutomations" target="_blank" rel="noopener noreferrer" className="w-9 h-9 rounded-full bg-white/[0.05] border border-white/[0.1] flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/[0.1] transition-all" aria-label="Facebook">
                   <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
                     <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
                   </svg>

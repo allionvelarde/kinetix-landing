@@ -32,7 +32,7 @@ export async function POST(req: Request) {
     const refCode = docRef.id.slice(0, 6).toUpperCase();
 
     // 2. Fire Discord alert + Client confirmation email in parallel
-    await Promise.all([
+    const [discord, confirmation] = await Promise.all([
       fetch(process.env.DISCORD_WEBHOOK_URL!, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -109,6 +109,15 @@ export async function POST(req: Request) {
         `,
       }),
     ]);
+
+    // Neither call throws when the service refuses it. The lead is already saved,
+    // so log the failure instead of asking the visitor to submit again.
+    if (!discord.ok) {
+      console.error(`Audit lead ${docRef.id}: Discord alert failed with status ${discord.status}`);
+    }
+    if (confirmation.error) {
+      console.error(`Audit lead ${docRef.id}: confirmation email failed:`, confirmation.error);
+    }
 
     return NextResponse.json({ success: true, leadId: docRef.id });
   } catch (error) {

@@ -305,12 +305,21 @@ export default function KinetixLandingPage() {
               })}
             </nav>
 
-            <button
-              onClick={() => setIsModalOpen(true)}
-              className="shrink-0 px-5 py-2.5 rounded-full text-sm font-medium text-white bg-gradient-to-b from-[#60A5FA] to-[#2563EB] hover:from-[#93C5FD] hover:to-[#3B82F6] shadow-[0_0_25px_rgba(59,130,246,0.45),inset_0_1px_1px_rgba(255,255,255,0.5)] transition-all duration-300 cursor-pointer"
-            >
-              Book Audit
-            </button>
+            <div className="flex items-center gap-3 shrink-0">
+              <Link
+                href="/login"
+                className="hidden sm:inline-flex px-4 py-2.5 rounded-full text-sm font-medium text-slate-200 hover:text-white border border-white/[0.14] hover:border-blue-400/50 bg-white/[0.04] hover:bg-white/[0.08] transition-all duration-300"
+              >
+                Client Login
+              </Link>
+
+              <button
+                onClick={() => setIsModalOpen(true)}
+                className="shrink-0 px-5 py-2.5 rounded-full text-sm font-medium text-white bg-gradient-to-b from-[#60A5FA] to-[#2563EB] hover:from-[#93C5FD] hover:to-[#3B82F6] shadow-[0_0_25px_rgba(59,130,246,0.45),inset_0_1px_1px_rgba(255,255,255,0.5)] transition-all duration-300 cursor-pointer"
+              >
+                Book Audit
+              </button>
+            </div>
           </div>
 
           <nav className="flex sm:hidden items-center justify-center mt-4">
@@ -332,6 +341,12 @@ export default function KinetixLandingPage() {
                   </a>
                 );
               })}
+              <Link
+                href="/login"
+                className="px-2.5 py-1.5 rounded-xl text-xs font-medium text-blue-300 hover:text-white transition-all duration-300"
+              >
+                Login
+              </Link>
             </div>
           </nav>
         </header>
@@ -735,7 +750,7 @@ export default function KinetixLandingPage() {
                     className="relative z-10 w-full h-full object-cover object-top -translate-y-4 scale-[1.15] transition-transform duration-500 group-hover:scale-[1.2]"
                   />
 
-                  {/* Note: Use transparent PNG (/founder.png) so the Kinetix blue gradient shows cleanly behind you */}
+                  {/* Note: Use transparent PNG (/founder.jpg) so the Kinetix blue gradient shows cleanly behind you */}
                   <img
                     src="/founder.jpg"
                     alt="Allion - Founder & CEO of Kinetix"
@@ -929,6 +944,7 @@ export default function KinetixLandingPage() {
                 RESOURCES
               </p>
               <ul className="space-y-3 text-sm text-slate-400">
+                <li><Link href="/login" className="hover:text-white transition-colors">Client Portal</Link></li>
                 <li><Link href="/terms" className="hover:text-white transition-colors">Terms of Use</Link></li>
                 <li><Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link></li>
                 <li><Link href="/refund-policy" className="hover:text-white transition-colors">Refund Policy</Link></li>

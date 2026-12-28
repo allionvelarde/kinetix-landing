@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Kinetix website and client portal
 
-## Getting Started
-
-First, run the development server:
+Next.js app with the public site (`/`), the audit request form (`/api/audit`) and the client portal (`/login`, `/dashboard`).
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm test && npm run lint && npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Copy `.env.example` to `.env.local` and fill it in. Add the same values to your hosting provider.
+2. In the Firebase console, under Authentication > Sign-in method, enable **Email/Password**.
+3. Deploy the site, then submit the audit form once to confirm it still works.
+4. Publish `firestore.rules`. It blocks all browser access, so check first that no other app depends on the current rules.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Publish the rules last. An older deployment of the audit form writes to Firestore without credentials and stops working once they are live.
 
-## Learn More
+## Add a client
 
-To learn more about Next.js, take a look at the following resources:
+There is no public sign-up. Each login is linked to one client.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run client:add -- --email owner@clinic.com --business "Bright Dental"
+npm run client:add -- --email staff@clinic.com --tenant <client id>
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The script prints a link for the client to set a password. To cut off a login, set `active: false` on its `users` document.
 
-## Deploy on Vercel
+## Firestore data
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The portal shows whatever your automation writes here using the Admin SDK. Dates must be Firestore `Timestamp` values: bookings with a text date are not shown.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**`users/{uid}`**: `tenantId`, `active`
+
+**`tenants/{tenantId}`**: `name`, `timeZone` (such as `Asia/Manila`)
+
+**`tenants/{tenantId}/bookings/{id}`**
+
+| Field | Value |
+|---|---|
+| `customerName`, `service` | text |
+| `startsAt` | Timestamp |
+| `status` | `confirmed` or `cancelled` |
+| `source` | `messenger`, `web` or `manual` |
+| `reminderStatus` | `scheduled`, `sent` or `failed` |
+
+**`tenants/{tenantId}/handoffs/{id}`**
+
+| Field | Value |
+|---|---|
+| `customerName`, `reason`, `summary` | text |
+| `createdAt` | Timestamp |
+| `status` | `open` or `resolved` |
+| `conversationUrl` | optional `https://` link to the chat |
+
+The portal sets `resolvedAt` and `resolvedBy`. Leave them out when creating a handoff.
+
+## How access works
+
+- Firebase checks the password in the browser, then the server exchanges the result for an HttpOnly cookie that lasts 5 days.
+- `src/proxy.ts` redirects visitors with no cookie. `requireSession()` does the real check in every page and action.
+- `src/lib/data.ts` takes the client id only from the verified session, never from a URL or form.
+- Signing out ends that user's sessions on every device.

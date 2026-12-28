@@ -1,18 +1,9 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
-import { initializeApp, getApps } from 'firebase/app';
-import { getFirestore, collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { FieldValue } from 'firebase-admin/firestore';
+import { adminDb } from '@/lib/firebase/admin';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
-
-const firebaseConfig = {
-  apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
-};
-
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
-const db = getFirestore(app);
 
 export async function POST(req: Request) {
   try {
@@ -23,13 +14,13 @@ export async function POST(req: Request) {
     }
 
     // 1. Save lead permanently to Firestore CRM
-    const docRef = await addDoc(collection(db, 'audit_leads'), {
+    const docRef = await adminDb().collection('audit_leads').add({
       name,
       email,
       service,
       vision,
       status: 'New Lead',
-      createdAt: serverTimestamp(),
+      createdAt: FieldValue.serverTimestamp(),
     });
 
     const formattedName = String(name)

@@ -7,10 +7,19 @@ export interface Booking {
   id: string;
   customerName: string;
   service: string;
+  phone: string;
   startsAt: string;
   source: BookingSource | null;
   status: BookingStatus;
   reminderStatus: ReminderStatus | null;
+}
+
+/** A time the client is closed. Customers can't book it. */
+export interface Closure {
+  id: string;
+  startsAt: string;
+  endsAt: string;
+  reason: string;
 }
 
 export interface Handoff {

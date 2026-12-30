@@ -3,10 +3,12 @@
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { setAutomation, setHandoffResolved } from '@/lib/data';
+import { parseClosedTime } from '@/lib/closures';
+import { addClosure, removeClosure, setAutomation, setHandoffResolved } from '@/lib/data';
 import { adminAuth } from '@/lib/firebase/admin';
 import { getSession, requireSession } from '@/lib/session';
 import { SESSION_COOKIE } from '@/lib/session-cookie';
+import type { Booking } from '@/lib/types';
 
 export interface HandoffFormState {
   error?: string;
@@ -49,6 +51,42 @@ export async function updateAutomation(_: AutomationFormState, form: FormData): 
     return { error: 'Not saved. Check your connection and try again.' };
   }
 
+  revalidatePath('/dashboard', 'layout');
+  return {};
+}
+
+export interface ClosureFormState {
+  error?: string;
+  /** Bookings inside the closed time. Nothing is saved until the client has seen them. */
+  bookings?: Booking[];
+  saved?: boolean;
+}
+
+export async function closeTime(_: ClosureFormState, form: FormData): Promise<ClosureFormState> {
+  const { timeZone } = await requireSession();
+  const time = parseClosedTime(form, timeZone, new Date());
+  if ('error' in time) return time;
+
+  try {
+    const result = await addClosure(time, form.getAll('seen').map(String));
+    if (!result.saved) return { bookings: result.bookings };
+  } catch (error) {
+    console.error('Could not save closed time:', error);
+    return { error: 'Not saved. Check your connection and try again.' };
+  }
+
+  revalidatePath('/dashboard', 'layout');
+  return { saved: true };
+}
+
+export async function reopenTime(_: ClosureFormState, form: FormData): Promise<ClosureFormState> {
+  await requireSession();
+  try {
+    await removeClosure(String(form.get('id')));
+  } catch (error) {
+    console.error('Could not remove closed time:', error);
+    return { error: 'Not removed. Check your connection and try again.' };
+  }
   revalidatePath('/dashboard', 'layout');
   return {};
 }

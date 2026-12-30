@@ -16,12 +16,12 @@ export function Nav() {
   return (
     <nav aria-label="Portal" className="-mb-px flex gap-4 sm:gap-6">
       {LINKS.map(({ href, label }) => {
-        const active = pathname === href;
+        const active = pathname === href || (href !== '/dashboard' && pathname.startsWith(`${href}/`));
         return (
           <Link
             key={href}
             href={href}
-            aria-current={active ? 'page' : undefined}
+            aria-current={pathname === href ? 'page' : active ? 'true' : undefined}
             className={`rounded-sm border-b-2 py-3 text-sm font-medium transition-colors ${focusRing} ${
               active ? 'border-blue-500 text-white' : 'border-transparent text-zinc-400 hover:text-zinc-100'
             }`}

@@ -45,6 +45,20 @@ The portal shows whatever your automation writes here using the Admin SDK. Dates
 | `status` | `confirmed` or `cancelled` |
 | `source` | `messenger`, `web` or `manual` |
 | `reminderStatus` | `scheduled`, `sent` or `failed` |
+| `phone` | optional text |
+| `endsAt` | optional Timestamp. Missing means one hour |
+
+`kinetix-engine` also stores `psid`, `createdAt` and `calendarSync` (`pending`, `done` or `failed`).
+
+**`tenants/{tenantId}/closures/{id}`**: written by the portal, read by `kinetix-engine`
+
+| Field | Value |
+|---|---|
+| `startsAt`, `endsAt` | Timestamp. Whole days run from midnight to midnight in the client’s time zone |
+| `reason` | text, shown only in the portal |
+| `createdAt`, `createdBy` | when, and the email of the login that added it |
+
+Closing a time doesn't cancel bookings already in it. The portal lists them before saving.
 
 **`tenants/{tenantId}/handoffs/{id}`**
 

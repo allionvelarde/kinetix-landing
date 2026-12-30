@@ -42,11 +42,28 @@ function offsetMs(date: Date, timeZone: string): number {
 /** Midnight of a calendar day in the given zone, `addDays` days from `date`. */
 export function startOfDay(date: Date, timeZone: string, addDays = 0): Date {
   const [y, m, d] = dayKey(date, timeZone).split('-').map(Number);
-  const wallClock = Date.UTC(y, m - 1, d + addDays);
+  return fromWallClock(Date.UTC(y, m - 1, d + addDays), timeZone);
+}
+
+function fromWallClock(wallClock: number, timeZone: string): Date {
   const guess = wallClock - offsetMs(new Date(wallClock), timeZone);
   // Second pass covers days where the offset changes near midnight.
   return new Date(wallClock - offsetMs(new Date(guess), timeZone));
 }
+
+/** The moment a clock in the zone shows `time` (HH:MM) on `day` (YYYY-MM-DD). */
+export const zonedTime = (day: string, time: string, timeZone: string) =>
+  fromWallClock(Date.parse(`${day}T${time}:00Z`), timeZone);
+
+/** Rejects days that don't exist, such as 2027-02-30. */
+export function isDay(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const time = Date.parse(`${value}T00:00:00Z`);
+  return !Number.isNaN(time) && new Date(time).toISOString().startsWith(value);
+}
+
+export const addDays = (day: string, days: number) =>
+  new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
 
 export function formatTime(date: Date, timeZone: string): string {
   return new Intl.DateTimeFormat('en-US', { timeZone, hour: 'numeric', minute: '2-digit' }).format(date);

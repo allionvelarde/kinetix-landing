@@ -1,10 +1,11 @@
 import 'server-only';
 import { FieldValue, Timestamp, type DocumentData, type DocumentSnapshot } from 'firebase-admin/firestore';
 import { isAiPaused, readSwitches, type Automation, type AutomationSetting, type Change } from '@/lib/automation';
+import type { ClosedTime } from '@/lib/closures';
 import { adminDb } from '@/lib/firebase/admin';
 import { requireSession } from '@/lib/session';
 import { startOfDay } from '@/lib/time';
-import type { Booking, Handoff } from '@/lib/types';
+import type { Booking, Closure, Handoff } from '@/lib/types';
 
 /**
  * Every read and write below starts from tenantRef(), whose id comes from the
@@ -17,6 +18,10 @@ async function tenantRef() {
 
 const PAGE_SIZE = 50;
 const OPEN_HANDOFF_LIMIT = 200;
+const CLOSURE_LIMIT = 200;
+const DAY_MS = 86_400_000;
+/** Bookings without an end time count as one hour. */
+const DEFAULT_LENGTH_MS = 3_600_000;
 const DOC_ID = /^[\w-]{1,128}$/;
 
 const text = (value: unknown, fallback = '') =>
@@ -36,6 +41,7 @@ function toBooking(doc: DocumentSnapshot<DocumentData>): Booking {
     id: doc.id,
     customerName: text(d.customerName, 'Unnamed customer'),
     service: text(d.service, 'No service given'),
+    phone: text(d.phone),
     startsAt: iso(d.startsAt) ?? new Date(0).toISOString(),
     source: oneOf(d.source, ['messenger', 'web', 'manual']),
     status: d.status === 'cancelled' ? 'cancelled' : 'confirmed',
@@ -95,6 +101,69 @@ export async function getBookings(
     bookings: page.map(toBooking),
     nextCursor: docs.length > PAGE_SIZE ? page[page.length - 1].id : null,
   };
+}
+
+/** Closed times that aren't over yet, soonest first. */
+export async function getClosures(now: Date): Promise<Closure[]> {
+  const snapshot = await (await tenantRef())
+    .collection('closures')
+    .where('endsAt', '>', now)
+    .orderBy('endsAt')
+    .limit(CLOSURE_LIMIT)
+    .get();
+  return snapshot.docs
+    .flatMap((doc) => {
+      const startsAt = iso(doc.get('startsAt'));
+      const endsAt = iso(doc.get('endsAt'));
+      return startsAt && endsAt ? [{ id: doc.id, startsAt, endsAt, reason: text(doc.get('reason')) }] : [];
+    })
+    .sort((a, b) => a.startsAt.localeCompare(b.startsAt));
+}
+
+/**
+ * Saves a closed time, unless it overlaps confirmed bookings the client hasn't
+ * been shown (`seen`). Then nothing is saved and all overlapping ones are returned.
+ */
+export async function addClosure(
+  { startsAt, endsAt, reason }: ClosedTime,
+  seen: string[],
+): Promise<{ saved: true } | { saved: false; bookings: Booking[] }> {
+  const { uid, email } = await requireSession();
+  const tenant = await tenantRef();
+  const now = new Date();
+
+  // In a transaction, so a booking made at this moment is either listed here or refused by the engine.
+  return adminDb().runTransaction(async (tx) => {
+    const nearby = await tx.get(
+      tenant
+        .collection('bookings')
+        // A day of margin finds bookings that began before the closed time.
+        .where('startsAt', '>', new Date(startsAt.getTime() - DAY_MS))
+        .where('startsAt', '<', endsAt)
+        .orderBy('startsAt'),
+    );
+    const affected = nearby.docs.filter((doc) => {
+      if (doc.get('status') === 'cancelled') return false;
+      const end = doc.get('endsAt');
+      const endMs = end instanceof Timestamp ? end.toMillis() : doc.get('startsAt').toMillis() + DEFAULT_LENGTH_MS;
+      return endMs > Math.max(startsAt.getTime(), now.getTime());
+    });
+    if (affected.some((doc) => !seen.includes(doc.id))) return { saved: false, bookings: affected.map(toBooking) };
+
+    tx.create(tenant.collection('closures').doc(), {
+      startsAt,
+      endsAt,
+      reason,
+      createdAt: FieldValue.serverTimestamp(),
+      createdBy: email || uid,
+    });
+    return { saved: true };
+  });
+}
+
+export async function removeClosure(id: string): Promise<void> {
+  if (!DOC_ID.test(id)) return;
+  await (await tenantRef()).collection('closures').doc(id).delete();
 }
 
 /** Oldest first: whoever has waited longest is on top. */

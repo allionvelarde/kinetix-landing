@@ -1,6 +1,7 @@
 import { Fragment } from 'react';
 import { dayKey, formatDay, formatTime, relativeDay } from '@/lib/time';
 import type { Booking } from '@/lib/types';
+import { focusRing } from './ui';
 
 const SOURCE = { messenger: 'Messenger', web: 'Website', manual: 'Added by staff' };
 const REMINDER = { scheduled: 'Reminder scheduled', sent: 'Reminder sent', failed: 'Reminder failed' };
@@ -42,6 +43,14 @@ function Row({ booking, timeZone, past }: { booking: Booking; timeZone: string; 
           {booking.service}
           {booking.source && <span className="text-[#878791]">, {SOURCE[booking.source]}</span>}
         </p>
+        {booking.phone && (
+          <a
+            href={`tel:${booking.phone}`}
+            className={`rounded-sm text-sm leading-6 text-zinc-400 tabular-nums underline decoration-white/20 underline-offset-4 hover:text-zinc-100 ${focusRing}`}
+          >
+            {booking.phone}
+          </a>
+        )}
       </div>
       {status && (
         <p

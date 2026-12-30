@@ -3,14 +3,10 @@ import Link from 'next/link';
 import { getBookings } from '@/lib/data';
 import { requireSession } from '@/lib/session';
 import { Agenda } from '../agenda';
-import { EmptyState, focusRing, PageTitle, quietButton } from '../ui';
+import { EmptyState, PageTitle, quietButton } from '../ui';
+import { BOOKING_VIEWS, BookingViews } from './views';
 
 export const metadata: Metadata = { title: 'Bookings' };
-
-const VIEWS = [
-  { view: 'upcoming', label: 'Upcoming', href: '/dashboard/bookings' },
-  { view: 'past', label: 'Past', href: '/dashboard/bookings?view=past' },
-] as const;
 
 export default async function BookingsPage({
   searchParams,
@@ -23,25 +19,12 @@ export default async function BookingsPage({
   const after = typeof params.after === 'string' ? params.after : undefined;
   const now = new Date();
   const { bookings, nextCursor } = await getBookings(view, now, after);
-  const base = VIEWS.find((v) => v.view === view)!.href;
+  const base = BOOKING_VIEWS[view].href;
 
   return (
     <>
       <PageTitle title="Bookings" />
-      <nav aria-label="Filter bookings" className="mb-8 flex w-fit rounded-md border border-white/10 p-0.5">
-        {VIEWS.map((item) => (
-          <Link
-            key={item.view}
-            href={item.href}
-            aria-current={item.view === view ? 'page' : undefined}
-            className={`rounded px-3 py-1.5 text-sm font-medium transition-colors ${focusRing} ${
-              item.view === view ? 'bg-white/10 text-white' : 'text-zinc-400 hover:text-zinc-100'
-            }`}
-          >
-            {item.label}
-          </Link>
-        ))}
-      </nav>
+      <BookingViews current={view} />
 
       {bookings.length > 0 ? (
         <Agenda bookings={bookings} timeZone={timeZone} now={now} showNow={view === 'upcoming' && !after} />

@@ -33,6 +33,13 @@ export function PageTitle({ title, children }: { title: string; children?: React
   );
 }
 
+const TONES = { active: 'bg-emerald-400', waiting: 'bg-amber-300', off: 'bg-zinc-500' };
+
+/** Decorative: always place it next to text that says the same thing. */
+export function StatusDot({ tone }: { tone: keyof typeof TONES }) {
+  return <span aria-hidden className={`size-2 shrink-0 self-center rounded-full ${TONES[tone]}`} />;
+}
+
 function Bar({ className }: { className: string }) {
   return <div className={`rounded bg-white/[0.07] motion-safe:animate-pulse ${className}`} />;
 }

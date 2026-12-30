@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { setHandoffResolved } from '@/lib/data';
+import { setAutomation, setHandoffResolved } from '@/lib/data';
 import { adminAuth } from '@/lib/firebase/admin';
 import { getSession, requireSession } from '@/lib/session';
 import { SESSION_COOKIE } from '@/lib/session-cookie';
@@ -23,6 +23,29 @@ export async function updateHandoff(_: HandoffFormState, form: FormData): Promis
     }
   } catch (error) {
     console.error('Could not update handoff:', error);
+    return { error: 'Not saved. Check your connection and try again.' };
+  }
+
+  revalidatePath('/dashboard', 'layout');
+  return {};
+}
+
+export interface AutomationFormState {
+  error?: string;
+}
+
+export async function updateAutomation(_: AutomationFormState, form: FormData): Promise<AutomationFormState> {
+  await requireSession();
+  const setting = form.get('setting');
+  const value = form.get('value');
+  if ((setting !== 'system' && setting !== 'autoReply') || (value !== 'on' && value !== 'off')) {
+    return { error: 'Not saved. Refresh the page and try again.' };
+  }
+
+  try {
+    await setAutomation(setting, value === 'on');
+  } catch (error) {
+    console.error('Could not update automation:', error);
     return { error: 'Not saved. Check your connection and try again.' };
   }
 

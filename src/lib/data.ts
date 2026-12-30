@@ -1,5 +1,6 @@
 import 'server-only';
 import { FieldValue, Timestamp, type DocumentData, type DocumentSnapshot } from 'firebase-admin/firestore';
+import { readSwitches, type Automation, type AutomationSetting, type Change } from '@/lib/automation';
 import { adminDb } from '@/lib/firebase/admin';
 import { requireSession } from '@/lib/session';
 import { startOfDay } from '@/lib/time';
@@ -135,5 +136,49 @@ export async function setHandoffResolved(id: string, resolved: boolean): Promise
       resolvedBy: resolved ? uid : FieldValue.delete(),
     });
     return true;
+  });
+}
+
+function toChange(at: unknown, by: unknown): Change | null {
+  const time = iso(at);
+  return time ? { at: time, by: text(by, 'someone on your team') } : null;
+}
+
+export async function getAutomation(): Promise<Automation> {
+  const settings = (await tenantRef()).collection('settings');
+  const [automation, status] = await adminDb().getAll(settings.doc('automation'), settings.doc('status'));
+  const a = automation.data();
+  const s = status.data();
+  return {
+    ...readSwitches(a),
+    connected: s?.connected === true,
+    systemChange: toChange(a?.systemChangedAt, a?.systemChangedBy),
+    autoReplyChange: toChange(a?.autoReplyChangedAt, a?.autoReplyChangedBy),
+    lastMessageAt: iso(s?.lastMessageAt),
+  };
+}
+
+/**
+ * Setting a switch to the position it is already in changes nothing. The engine
+ * uses the change time to ignore messages that arrived while it was off, so a
+ * second click or a stale tab must not move it.
+ */
+export async function setAutomation(setting: AutomationSetting, on: boolean): Promise<void> {
+  const { uid, email } = await requireSession();
+  const ref = (await tenantRef()).collection('settings').doc('automation');
+
+  await adminDb().runTransaction(async (tx) => {
+    const data = (await tx.get(ref)).data();
+    const value = setting === 'system' ? (on ? 'running' : 'stopped') : on;
+    if (data?.[setting] === value) return;
+    tx.set(
+      ref,
+      {
+        [setting]: value,
+        [`${setting}ChangedAt`]: FieldValue.serverTimestamp(),
+        [`${setting}ChangedBy`]: email || uid,
+      },
+      { merge: true },
+    );
   });
 }

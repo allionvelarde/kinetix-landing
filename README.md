@@ -57,6 +57,24 @@ The portal shows whatever your automation writes here using the Admin SDK. Dates
 
 The portal sets `resolvedAt` and `resolvedBy`. Leave them out when creating a handoff.
 
+**`tenants/{tenantId}/settings/automation`**: written by the portal, read by `kinetix-engine`
+
+| Field | Value |
+|---|---|
+| `system` | `running` or `stopped`. Missing or anything else means stopped |
+| `autoReply` | `true` or `false`. Missing means `true`; anything else means `false` |
+| `systemChangedAt`, `autoReplyChangedAt` | Timestamp. Moves only when the switch really changes |
+| `systemChangedBy`, `autoReplyChangedBy` | email of the login that changed it |
+
+`system` outranks `autoReply`. If this document can't be read, the engine must not reply.
+
+**`tenants/{tenantId}/settings/status`**: written by `kinetix-engine`, read by the portal
+
+| Field | Value |
+|---|---|
+| `connected` | `true` while the Messenger Page connection works |
+| `lastMessageAt` | Timestamp of the last customer message received |
+
 ## How access works
 
 - Firebase checks the password in the browser, then the server exchanges the result for an HttpOnly cookie that lasts 5 days.

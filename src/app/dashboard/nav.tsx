@@ -8,12 +8,13 @@ const LINKS = [
   { href: '/dashboard', label: 'Overview' },
   { href: '/dashboard/bookings', label: 'Bookings' },
   { href: '/dashboard/handoffs', label: 'Handoffs' },
+  { href: '/dashboard/automation', label: 'Automation' },
 ];
 
 export function Nav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Portal" className="-mb-px flex gap-6">
+    <nav aria-label="Portal" className="-mb-px flex gap-4 sm:gap-6">
       {LINKS.map(({ href, label }) => {
         const active = pathname === href;
         return (

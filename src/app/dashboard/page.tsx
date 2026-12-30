@@ -1,16 +1,23 @@
-import { getOpenHandoffs, getWeekAgenda } from '@/lib/data';
+import Link from 'next/link';
+import { summarize } from '@/lib/automation';
+import { getAutomation, getOpenHandoffs, getWeekAgenda } from '@/lib/data';
 import { requireSession } from '@/lib/session';
 import { dayKey, formatDay } from '@/lib/time';
 import { Agenda } from './agenda';
 import { HandoffList } from './handoff-list';
-import { EmptyState, PageTitle } from './ui';
+import { EmptyState, focusRing, PageTitle, StatusDot } from './ui';
 
 const count = (n: number, one: string, many: string) => `${n === 0 ? 'No' : n} ${n === 1 ? one : many}`;
 
 export default async function OverviewPage() {
   const { timeZone } = await requireSession();
   const now = new Date();
-  const [bookings, handoffs] = await Promise.all([getWeekAgenda(now), getOpenHandoffs()]);
+  const [bookings, handoffs, automation] = await Promise.all([
+    getWeekAgenda(now),
+    getOpenHandoffs(),
+    getAutomation(),
+  ]);
+  const summary = summarize(automation);
 
   const leftToday = bookings.filter(
     (b) =>
@@ -25,6 +32,23 @@ export default async function OverviewPage() {
         {count(leftToday, 'booking', 'bookings')} left today,{' '}
         {count(handoffs.length, 'customer', 'customers').toLowerCase()} waiting for a reply
       </PageTitle>
+
+      <section
+        aria-label="Automation status"
+        className="mb-12 flex flex-wrap items-baseline gap-x-3 gap-y-1 border-y border-white/10 py-4 text-sm leading-6"
+      >
+        <p className="flex items-baseline gap-2.5 font-medium text-white">
+          <StatusDot tone={summary.tone} />
+          {summary.label}
+        </p>
+        <p className="text-zinc-400">{summary.detail}</p>
+        <Link
+          href="/dashboard/automation"
+          className={`rounded text-blue-400 transition-colors hover:text-blue-300 sm:ml-auto ${focusRing}`}
+        >
+          Manage<span className="sr-only"> automation</span>
+        </Link>
+      </section>
 
       <div className="grid gap-x-16 gap-y-14 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section aria-label="Next 7 days" className="min-w-0">

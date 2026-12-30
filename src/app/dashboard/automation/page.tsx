@@ -48,7 +48,16 @@ const changed = (change: Change | null, now: Date) =>
 export default async function AutomationPage() {
   await requireSession();
   const now = new Date();
-  const { running, autoReply, connected, systemChange, autoReplyChange, lastMessageAt } = await getAutomation();
+  const { running, autoReply, connected, aiPaused, systemChange, autoReplyChange, lastMessageAt } = await getAutomation();
+
+  const limitReached = running && autoReply && connected && aiPaused;
+  const replies = (): { tone: 'active' | 'waiting' | 'off'; state: string } => {
+    if (!autoReply) return { tone: 'off', state: 'Off' };
+    if (!running) return { tone: 'waiting', state: 'On, waiting for the system to start' };
+    if (!connected) return { tone: 'waiting', state: 'On, waiting for Messenger' };
+    if (limitReached) return { tone: 'waiting', state: 'Paused until tomorrow' };
+    return { tone: 'active', state: 'On' };
+  };
 
   return (
     <div className="max-w-[760px]">
@@ -81,16 +90,17 @@ export default async function AutomationPage() {
 
         <Row
           title="Automated replies"
-          tone={!autoReply ? 'off' : running && connected ? 'active' : 'waiting'}
-          state={!autoReply ? 'Off' : !running ? 'On, waiting for the system to start' : connected ? 'On' : 'On, waiting for Messenger'}
+          {...replies()}
           note={changed(autoReplyChange, now)}
           action={
             <AutomationSwitch setting="autoReply" on={autoReply} turnOn="Turn on replies" turnOff="Turn off replies" />
           }
         >
-          {autoReply
-            ? 'Turn this off when your team wants to answer customers directly. Reminders still go out.'
-            : 'Your team answers new messages. While the system is running, reminders still go out.'}
+          {limitReached
+            ? 'Today’s limit for automated replies has been reached. Until tomorrow, answer new messages from your Messenger inbox. Reminders still go out.'
+            : autoReply
+              ? 'Turn this off when your team wants to answer customers directly. Reminders still go out.'
+              : 'Your team answers new messages. While the system is running, reminders still go out.'}
         </Row>
 
         <Row

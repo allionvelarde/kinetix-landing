@@ -74,6 +74,7 @@ The portal sets `resolvedAt` and `resolvedBy`. Leave them out when creating a ha
 |---|---|
 | `connected` | `true` while the Messenger Page connection works |
 | `lastMessageAt` | Timestamp of the last customer message received |
+| `aiPausedOn` | Date (`YYYY-MM-DD`, Philippine time) on which the client’s daily AI limit was reached. Replies are paused while it is today |
 
 ## How access works
 

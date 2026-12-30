@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { readSwitches, summarize } from '../src/lib/automation.ts';
+import { isAiPaused, readSwitches, summarize } from '../src/lib/automation.ts';
 
 test('a new client starts stopped, with replies ready', () => {
   assert.deepEqual(readSwitches(undefined), { running: false, autoReply: true });
@@ -13,9 +13,19 @@ test('unexpected values never turn anything on', () => {
 });
 
 test('the overview never says "running" unless messages can be answered', () => {
-  const label = (running, connected, autoReply) => summarize({ running, connected, autoReply }).label;
+  const label = (running, connected, autoReply, aiPaused = false) =>
+    summarize({ running, connected, autoReply, aiPaused }).label;
   assert.equal(label(false, true, true), 'System stopped');
   assert.equal(label(true, false, true), 'Messenger not connected');
   assert.equal(label(true, true, false), 'Automated replies off');
   assert.equal(label(true, true, true), 'System running');
+  assert.equal(label(true, true, true, true), 'Daily reply limit reached');
+  assert.equal(label(true, true, false, true), 'Automated replies off');
+  assert.equal(label(false, true, true, true), 'System stopped');
+});
+
+test('the AI pause ends at midnight in the Philippines', () => {
+  assert.equal(isAiPaused('2027-01-05', new Date('2027-01-05T15:59:00Z')), true);
+  assert.equal(isAiPaused('2027-01-05', new Date('2027-01-05T16:00:00Z')), false);
+  for (const value of [undefined, null, true, '']) assert.equal(isAiPaused(value, new Date()), false);
 });

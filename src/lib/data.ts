@@ -1,6 +1,6 @@
 import 'server-only';
 import { FieldValue, Timestamp, type DocumentData, type DocumentSnapshot } from 'firebase-admin/firestore';
-import { readSwitches, type Automation, type AutomationSetting, type Change } from '@/lib/automation';
+import { isAiPaused, readSwitches, type Automation, type AutomationSetting, type Change } from '@/lib/automation';
 import { adminDb } from '@/lib/firebase/admin';
 import { requireSession } from '@/lib/session';
 import { startOfDay } from '@/lib/time';
@@ -152,6 +152,7 @@ export async function getAutomation(): Promise<Automation> {
   return {
     ...readSwitches(a),
     connected: s?.connected === true,
+    aiPaused: isAiPaused(s?.aiPausedOn, new Date()),
     systemChange: toChange(a?.systemChangedAt, a?.systemChangedBy),
     autoReplyChange: toChange(a?.autoReplyChangedAt, a?.autoReplyChangedBy),
     lastMessageAt: iso(s?.lastMessageAt),

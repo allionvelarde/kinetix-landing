@@ -18,6 +18,7 @@ export default async function OverviewPage() {
     getAutomation(),
   ]);
   const summary = summarize(automation);
+  const waiting = handoffs.filter((handoff) => !handoff.repliedAt);
 
   const leftToday = bookings.filter(
     (b) =>
@@ -30,7 +31,7 @@ export default async function OverviewPage() {
     <>
       <PageTitle title={formatDay(now, timeZone, now)}>
         {count(leftToday, 'booking', 'bookings')} left today,{' '}
-        {count(handoffs.length, 'customer', 'customers').toLowerCase()} waiting for a reply
+        {count(waiting.length, 'customer', 'customers').toLowerCase()} waiting for a reply
       </PageTitle>
 
       <section
@@ -64,8 +65,8 @@ export default async function OverviewPage() {
         {/* First on small screens: someone is waiting. */}
         <section className="min-w-0 max-lg:order-first">
           <h2 className="mb-3 text-[15px] font-semibold text-white">Waiting for a reply</h2>
-          {handoffs.length > 0 ? (
-            <HandoffList handoffs={handoffs} now={now} />
+          {waiting.length > 0 ? (
+            <HandoffList handoffs={waiting} now={now} />
           ) : (
             <p className="border-y border-white/10 py-5 text-sm leading-6 text-zinc-400">
               No one is waiting. Conversations that need your team show up here.

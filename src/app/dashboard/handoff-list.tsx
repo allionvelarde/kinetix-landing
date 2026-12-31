@@ -19,7 +19,7 @@ export function HandoffList({ handoffs, now }: { handoffs: Handoff[]; now: Date 
                 </time>
               )}
             </div>
-            <p className={`mt-0.5 break-words text-sm leading-6 ${handoff.resolvedAt ? 'text-zinc-400' : 'text-amber-300'}`}>
+            <p className={`mt-0.5 break-words text-sm leading-6 ${handoff.resolvedAt || handoff.repliedAt ? 'text-zinc-400' : 'text-amber-300'}`}>
               {handoff.reason}
             </p>
             {handoff.summary && (

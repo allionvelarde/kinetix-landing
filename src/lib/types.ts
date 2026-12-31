@@ -29,6 +29,8 @@ export interface Handoff {
   summary: string;
   createdAt: string | null;
   resolvedAt: string | null;
+  /** When the team last replied in Messenger. Null while the customer is still waiting. */
+  repliedAt: string | null;
   conversationUrl: string | null;
 }
 

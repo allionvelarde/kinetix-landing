@@ -68,6 +68,8 @@ Closing a time doesn't cancel bookings already in it. The portal lists them befo
 | `createdAt` | Timestamp |
 | `status` | `open` or `resolved` |
 | `conversationUrl` | optional `https://` link to the chat |
+| `psid` | the customer’s Messenger id. The bot stays quiet for them while any of their handoffs is `open` |
+| `repliedAt` | optional Timestamp of the team’s last reply in Messenger. Without it, the customer is shown as waiting |
 
 The portal sets `resolvedAt` and `resolvedBy`. Leave them out when creating a handoff.
 

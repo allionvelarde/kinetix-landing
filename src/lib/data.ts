@@ -58,6 +58,7 @@ function toHandoff(doc: DocumentSnapshot<DocumentData>): Handoff {
     summary: text(d.summary),
     createdAt: iso(d.createdAt),
     resolvedAt: iso(d.resolvedAt),
+    repliedAt: iso(d.repliedAt),
     conversationUrl: httpsUrl(d.conversationUrl),
   };
 }
